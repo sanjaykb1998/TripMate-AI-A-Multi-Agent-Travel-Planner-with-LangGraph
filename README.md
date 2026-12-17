@@ -35,6 +35,10 @@ all coordinated through a LangGraph workflow.
 - Tavily API
 - AviationStack API
 
+The travel agents default to Groq's `openai/gpt-oss-20b` chat model. Prompt Guard
+models classify inputs rather than generate itineraries and cannot replace this
+model; they reject the agents' system-plus-user message format.
+
 ## Project Structure
 
 ```text
@@ -65,10 +69,17 @@ Create a .env file in the project root with the following variables:
 ```env
 DATABASE_URL=postgresql://user:password@localhost:5432/travel_db
 GROQ_API_KEY=your_groq_api_key
+GROQ_MODEL=openai/gpt-oss-20b
 AVIATIONSTACK_API_KEY=your_aviationstack_api_key
 TAVILY_API_KEY=your_tavily_api_key
 DEFAULT_ORIGIN_IATA=DAC
 ```
+
+`GROQ_MODEL` is optional and defaults to `openai/gpt-oss-20b`. If Groq returns
+`model_not_found`, choose a text-generation/chat model available to your account
+in the [Groq console](https://console.groq.com/playground), set its exact model ID
+as `GROQ_MODEL`, and restart the app. Groq currently lists
+`llama-3.3-70b-versatile` as enterprise-only; model access depends on your account.
 
 ## Installation
 
@@ -93,6 +104,21 @@ Then open your browser at:
 ```text
 http://127.0.0.1:8000/
 ```
+
+## HTTPS Certificate Troubleshooting
+
+The app uses `truststore` to verify HTTPS connections with the operating system's
+trusted certificates, including corporate proxy certificates installed in Windows.
+Certificate and hostname verification remain enabled.
+
+If Tavily reports `CERTIFICATE_VERIFY_FAILED`, install the updated dependencies
+with `python -m pip install -r requirements.txt` and restart the app. If it still
+fails, ask your network administrator to install the approved proxy/root CA in
+the operating system's trust store.
+
+For a custom PEM CA bundle, set `REQUESTS_CA_BUNDLE` (Requests/Tavily) and
+`SSL_CERT_FILE` (other HTTPS clients) in your environment or `.env` to its absolute
+path. The app no longer overwrites these settings. Do not disable SSL verification.
 
 ## API Endpoints
 
